@@ -12,6 +12,7 @@ enum class GoalStatus {
     ACTIVE,
     PAUSED,
     COMPLETED,
+    ABANDONED,
     ARCHIVED
 }
 
@@ -114,6 +115,15 @@ data class GoalMilestone(
     val outcomeNote: String = "",
     val createdAt: Instant,
     val updatedAt: Instant
+)
+
+data class GoalProgressLog(
+    val id: String = UUID.randomUUID().toString(),
+    val goalId: String,
+    val recordedDate: LocalDate,
+    val value: Double,
+    val note: String = "",
+    val createdAt: Instant
 )
 
 data class MonthlyObjective(

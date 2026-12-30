@@ -2,6 +2,8 @@ package com.nexus.personal.data.repository
 
 import com.nexus.personal.domain.planning.Goal
 import com.nexus.personal.domain.planning.GoalMilestone
+import com.nexus.personal.domain.planning.GoalProgressLog
+import com.nexus.personal.domain.planning.GoalStatus
 import com.nexus.personal.domain.planning.Habit
 import com.nexus.personal.domain.planning.HabitLog
 import com.nexus.personal.domain.planning.HabitLogState
@@ -16,9 +18,18 @@ interface GoalRepository {
     fun observeActiveGoals(): Flow<List<Goal>>
     fun observeAllGoals(): Flow<List<Goal>>
     fun observeMilestones(goalId: String): Flow<List<GoalMilestone>>
+    fun observeProgressLogs(goalId: String): Flow<List<GoalProgressLog>>
     suspend fun getGoal(id: String): Goal?
     suspend fun saveGoal(goal: Goal)
+    suspend fun setGoalStatus(id: String, status: GoalStatus, now: Instant)
     suspend fun archiveGoal(id: String, now: Instant)
+    suspend fun recordProgress(
+        goalId: String,
+        recordedDate: LocalDate,
+        value: Double,
+        note: String,
+        now: Instant
+    ): GoalProgressLog
     suspend fun saveMilestone(milestone: GoalMilestone)
     suspend fun deleteMilestone(id: String)
 }

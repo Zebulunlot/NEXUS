@@ -67,9 +67,9 @@ Packages will be added incrementally as each phase begins:
 - **Future option**: Route requests through a private user-owned HTTPS proxy so no long-lived provider key resides on the phone.
 
 ## Local Persistence Foundation (Phase 02 — Implemented)
-- **Database**: `NexusDatabase` (`nexus.db`, Room `2.6.1`, KSP `2.1.0-1.0.29`, schema version **`1`**, `exportSchema = true`).
-- **Exported Schema**: `app/schemas/com.nexus.personal.data.local.NexusDatabase/1.json` (tracked in git; exposed to `androidTest` assets for future `MigrationTestHelper` tests).
-- **Migrations**: `NexusMigrations.ALL` (empty at v1). **No** `fallbackToDestructiveMigration()` is used. Every schema increment must add an explicit `Migration(old, new)` and test.
+- **Database**: `NexusDatabase` (`nexus.db`, Room `2.6.1`, KSP `2.1.0-1.0.29`, schema version **`2`**, `exportSchema = true`).
+- **Exported Schemas**: `app/schemas/com.nexus.personal.data.local.NexusDatabase/{1,2}.json` (tracked in git; exposed to `androidTest` assets for `MigrationTestHelper` tests).
+- **Migrations**: `NexusMigrations.ALL` includes explicit `MIGRATION_1_2` (adds `goal_progress_logs` table with `ON DELETE RESTRICT` FK to `goals(id)` and indices). **No** `fallbackToDestructiveMigration()` is used.
 - **Type Converters (`NexusConverters`)**:
   - `LocalDate` ↔ ISO-8601 `String` (`yyyy-MM-dd`) — timezone-independent calendar dates.
   - `Instant` ↔ UTC epoch millis `Long`.
@@ -77,6 +77,7 @@ Packages will be added incrementally as each phase begins:
 - **Tables & Foreign Key Rules**:
   - `goals` — annual/long-term goals, explicit measurement type/baseline/target/current value, progress method, archive timestamp.
   - `goal_milestones` — optional milestones linked to `goals(id)` with `ON DELETE RESTRICT` (quarterly labels are optional).
+  - `goal_progress_logs` *(added in v2)* — manual progress history entries linked to `goals(id)` with `ON DELETE RESTRICT`.
   - `monthly_objectives` — linked to `goals(id)` with `ON DELETE RESTRICT`, indexed on `(year, month)`.
   - `tasks` — optional links to `monthly_objectives(id)` and `goals(id)` with `ON DELETE SET NULL` so task history survives.
   - `habits` — optional link to `goals(id)` with `ON DELETE SET NULL`.

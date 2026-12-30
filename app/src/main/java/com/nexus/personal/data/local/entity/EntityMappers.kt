@@ -2,6 +2,7 @@ package com.nexus.personal.data.local.entity
 
 import com.nexus.personal.domain.planning.Goal
 import com.nexus.personal.domain.planning.GoalMilestone
+import com.nexus.personal.domain.planning.GoalProgressLog
 import com.nexus.personal.domain.planning.Habit
 import com.nexus.personal.domain.planning.HabitLog
 import com.nexus.personal.domain.planning.MonthlyObjective
@@ -68,6 +69,24 @@ fun GoalMilestone.toEntity(): MilestoneEntity = MilestoneEntity(
     outcomeNote = outcomeNote,
     createdAt = createdAt,
     updatedAt = updatedAt
+)
+
+fun GoalProgressLogEntity.toDomain(): GoalProgressLog = GoalProgressLog(
+    id = id,
+    goalId = goalId,
+    recordedDate = recordedDate,
+    value = value,
+    note = note,
+    createdAt = createdAt
+)
+
+fun GoalProgressLog.toEntity(): GoalProgressLogEntity = GoalProgressLogEntity(
+    id = id,
+    goalId = goalId,
+    recordedDate = recordedDate,
+    value = value,
+    note = note,
+    createdAt = createdAt
 )
 
 fun MonthlyObjectiveEntity.toDomain(): MonthlyObjective = MonthlyObjective(

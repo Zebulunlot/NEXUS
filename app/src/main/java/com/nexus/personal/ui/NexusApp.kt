@@ -13,6 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.nexus.personal.feature.goals.GoalsController
+import com.nexus.personal.feature.goals.GoalsFeatureScreen
 import com.nexus.personal.ui.components.NexusBottomBar
 import com.nexus.personal.ui.components.NexusConfirmationDialog
 import com.nexus.personal.ui.components.NexusIcons
@@ -41,6 +43,7 @@ private data class InfoDialogState(
 
 @Composable
 fun NexusApp(
+    goalsController: GoalsController? = null,
     initialTab: NexusTab = NexusTab.Home,
     initialThemeMode: ThemeMode = ThemeMode.Dark,
     initialShowIllustrativeData: Boolean = true,
@@ -101,11 +104,18 @@ fun NexusApp(
                                 onGoToGoals = { selectedTab = NexusTab.Goals },
                                 onGoToFinance = { selectedTab = NexusTab.Finance }
                             )
-                            NexusTab.Goals -> GoalsScreen(
-                                showIllustrativeData = showIllustrativeData,
-                                onOpenSettings = { showSettings = true },
-                                onRequestActionInfo = onRequestActionInfo
-                            )
+                            NexusTab.Goals -> if (goalsController != null) {
+                                GoalsFeatureScreen(
+                                    controller = goalsController,
+                                    onOpenSettings = { showSettings = true }
+                                )
+                            } else {
+                                GoalsScreen(
+                                    showIllustrativeData = showIllustrativeData,
+                                    onOpenSettings = { showSettings = true },
+                                    onRequestActionInfo = onRequestActionInfo
+                                )
+                            }
                             NexusTab.Today -> TodayScreen(
                                 showIllustrativeData = showIllustrativeData,
                                 onOpenSettings = { showSettings = true },

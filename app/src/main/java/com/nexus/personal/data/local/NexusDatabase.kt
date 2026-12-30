@@ -6,12 +6,14 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.nexus.personal.data.local.dao.GoalDao
+import com.nexus.personal.data.local.dao.GoalProgressLogDao
 import com.nexus.personal.data.local.dao.HabitDao
 import com.nexus.personal.data.local.dao.MilestoneDao
 import com.nexus.personal.data.local.dao.MonthlyObjectiveDao
 import com.nexus.personal.data.local.dao.TaskDao
 import com.nexus.personal.data.local.dao.WeeklyAvailabilityDao
 import com.nexus.personal.data.local.entity.GoalEntity
+import com.nexus.personal.data.local.entity.GoalProgressLogEntity
 import com.nexus.personal.data.local.entity.HabitEntity
 import com.nexus.personal.data.local.entity.HabitLogEntity
 import com.nexus.personal.data.local.entity.MilestoneEntity
@@ -31,6 +33,7 @@ import com.nexus.personal.data.local.entity.WeeklyAvailabilityEntity
     entities = [
         GoalEntity::class,
         MilestoneEntity::class,
+        GoalProgressLogEntity::class,
         MonthlyObjectiveEntity::class,
         TaskEntity::class,
         HabitEntity::class,
@@ -44,6 +47,7 @@ import com.nexus.personal.data.local.entity.WeeklyAvailabilityEntity
 abstract class NexusDatabase : RoomDatabase() {
     abstract fun goalDao(): GoalDao
     abstract fun milestoneDao(): MilestoneDao
+    abstract fun goalProgressLogDao(): GoalProgressLogDao
     abstract fun monthlyObjectiveDao(): MonthlyObjectiveDao
     abstract fun taskDao(): TaskDao
     abstract fun habitDao(): HabitDao
@@ -51,7 +55,7 @@ abstract class NexusDatabase : RoomDatabase() {
 
     companion object {
         const val DATABASE_NAME = "nexus.db"
-        const val CURRENT_VERSION = 1
+        const val CURRENT_VERSION = 2
 
         fun create(context: Context): NexusDatabase =
             Room.databaseBuilder(

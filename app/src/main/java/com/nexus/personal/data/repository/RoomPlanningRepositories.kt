@@ -1,6 +1,7 @@
 package com.nexus.personal.data.repository
 
 import com.nexus.personal.data.local.dao.GoalDao
+import com.nexus.personal.data.local.dao.GoalProgressLogDao
 import com.nexus.personal.data.local.dao.HabitDao
 import com.nexus.personal.data.local.dao.MilestoneDao
 import com.nexus.personal.data.local.dao.MonthlyObjectiveDao
@@ -10,6 +11,8 @@ import com.nexus.personal.data.local.entity.toDomain
 import com.nexus.personal.data.local.entity.toEntity
 import com.nexus.personal.domain.planning.Goal
 import com.nexus.personal.domain.planning.GoalMilestone
+import com.nexus.personal.domain.planning.GoalProgressLog
+import com.nexus.personal.domain.planning.GoalStatus
 import com.nexus.personal.domain.planning.Habit
 import com.nexus.personal.domain.planning.HabitLog
 import com.nexus.personal.domain.planning.HabitLogState
@@ -28,6 +31,7 @@ import java.time.LocalDate
 class RoomGoalRepository(
     private val goalDao: GoalDao,
     private val milestoneDao: MilestoneDao,
+    private val progressLogDao: GoalProgressLogDao,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : GoalRepository {
     override fun observeActiveGoals(): Flow<List<Goal>> =
@@ -39,6 +43,9 @@ class RoomGoalRepository(
     override fun observeMilestones(goalId: String): Flow<List<GoalMilestone>> =
         milestoneDao.observeForGoal(goalId).map { list -> list.map { it.toDomain() } }
 
+    override fun observeProgressLogs(goalId: String): Flow<List<GoalProgressLog>> =
+        progressLogDao.observeForGoal(goalId).map { list -> list.map { it.toDomain() } }
+
     override suspend fun getGoal(id: String): Goal? = withContext(ioDispatcher) {
         goalDao.getById(id)?.toDomain()
     }
@@ -47,8 +54,38 @@ class RoomGoalRepository(
         goalDao.upsert(goal.toEntity())
     }
 
+    override suspend fun setGoalStatus(id: String, status: GoalStatus, now: Instant) =
+        withContext(ioDispatcher) {
+            val archivedAt = if (status == GoalStatus.ARCHIVED) now else null
+            goalDao.updateStatus(
+                id = id,
+                status = status,
+                archivedAt = archivedAt,
+                updatedAt = now
+            )
+        }
+
     override suspend fun archiveGoal(id: String, now: Instant) = withContext(ioDispatcher) {
         goalDao.archive(id = id, archivedAt = now, updatedAt = now)
+    }
+
+    override suspend fun recordProgress(
+        goalId: String,
+        recordedDate: LocalDate,
+        value: Double,
+        note: String,
+        now: Instant
+    ): GoalProgressLog = withContext(ioDispatcher) {
+        val log = GoalProgressLog(
+            goalId = goalId,
+            recordedDate = recordedDate,
+            value = value,
+            note = note.trim(),
+            createdAt = now
+        )
+        progressLogDao.insert(log.toEntity())
+        goalDao.updateCurrentValue(id = goalId, currentValue = value, updatedAt = now)
+        log
     }
 
     override suspend fun saveMilestone(milestone: GoalMilestone) = withContext(ioDispatcher) {

@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Upsert
 import com.nexus.personal.data.local.entity.GoalEntity
+import com.nexus.personal.data.local.entity.GoalProgressLogEntity
 import com.nexus.personal.data.local.entity.HabitEntity
 import com.nexus.personal.data.local.entity.HabitLogEntity
 import com.nexus.personal.data.local.entity.MilestoneEntity
@@ -39,12 +40,39 @@ interface GoalDao {
     suspend fun update(goal: GoalEntity)
 
     @Query("UPDATE goals SET status = :status, archived_at = :archivedAt, updated_at = :updatedAt WHERE id = :id")
+    suspend fun updateStatus(
+        id: String,
+        status: GoalStatus,
+        archivedAt: Instant?,
+        updatedAt: Instant
+    )
+
+    @Query("UPDATE goals SET current_value = :currentValue, updated_at = :updatedAt WHERE id = :id")
+    suspend fun updateCurrentValue(
+        id: String,
+        currentValue: Double?,
+        updatedAt: Instant
+    )
+
+    @Query("UPDATE goals SET status = :status, archived_at = :archivedAt, updated_at = :updatedAt WHERE id = :id")
     suspend fun archive(
         id: String,
         archivedAt: Instant,
         updatedAt: Instant,
         status: GoalStatus = GoalStatus.ARCHIVED
     )
+}
+
+@Dao
+interface GoalProgressLogDao {
+    @Query("SELECT * FROM goal_progress_logs WHERE goal_id = :goalId ORDER BY recorded_date DESC, created_at DESC")
+    fun observeForGoal(goalId: String): Flow<List<GoalProgressLogEntity>>
+
+    @Query("SELECT * FROM goal_progress_logs WHERE goal_id = :goalId ORDER BY recorded_date DESC, created_at DESC")
+    suspend fun getForGoal(goalId: String): List<GoalProgressLogEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(log: GoalProgressLogEntity)
 }
 
 @Dao
