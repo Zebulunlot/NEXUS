@@ -1,0 +1,39 @@
+# Gradle & Android build outputs
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# Signing & secrets (never commit)
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+api.properties
+.env
+.env.*
+
+# Personal backups & exported data
+*.nexusbackup
+*.db
+*.db-shm
+*.db-wal
+backups/
+exports/
+
+# OS / editor noise
+Thumbs.db
+Desktop.ini
+*.swp
+*~

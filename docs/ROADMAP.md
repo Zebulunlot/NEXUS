@@ -1,0 +1,37 @@
+# Roadmap — Nexus
+
+Phased incremental plan. Each phase must be buildable and verified before starting the next.
+
+| Phase | Name | Status | Depends On | Summary |
+| --- | --- | --- | --- | --- |
+| 00 | Foundation & Docs | **Completed** | — | Kotlin/Compose/Material 3 scaffold, version catalog, `.gitignore`, `AGENTS.md`, `/docs/*`, `README.md`, debug build & unit test verified. |
+| 01 | Design System & Navigable UI Shell | **Completed** | 00 | Dark/Light editorial design tokens, reusable Compose components, minimal custom vector icon set, 5-destination shell (`Home`, `Goals`, `Today`, `Finance`, `Assistant`) + `Settings`, illustrative & empty-state previews. No DB/AI/DataStore yet. |
+| 02 | Core Domain, Preferences & Local Persistence | Planned | 01 | DataStore non-secret preferences, Room schema, DAOs, repositories, explicit migrations, and `Paisa` value type / deterministic unit tests. Decide on SQLCipher encryption strategy (see `DECISIONS.md`). |
+| 03 | Goals & Planning | Planned | 02 | Annual goals, monthly objectives, optional quarterly grouping, manual availability entry. |
+| 04 | Today: Tasks & Habits | Planned | 02, 03 | Daily tasks, habit tracking, check-ins, completion history. |
+| 05 | Personal Finance (PKR) | Planned | 02 | Accounts, income/expense entries, internal transfers (excluded from income/expense), debt principal movements (separate from income/expense), deterministic summaries & tests. |
+| 06 | Reviews (Weekly / Monthly / Annual) | Planned | 03, 04, 05 | Structured review templates grounded in deterministic local summaries. |
+| 07 | AI Assistant (User-Initiated) | Planned | 03, 04, 06 | Provider-agnostic HTTPS adapter, user-supplied key setup, explicit context builder (finance OFF by default), proposal preview/approve/discard workflow. |
+| 08 | Encrypted Backup & Restore | Planned | 02–06 | User-controlled SAF export/import with authenticated encryption, integrity validation, and safe restore/rollback tests. |
+| 09 | Polish & Personal Release Hardening | Planned | 01–08 | Accessibility pass, dark/light polish, R8/ProGuard verification, signed personal APK workflow, full regression checklist. |
+
+## Phase 00 Status Note
+- **Status**: Completed (2026-12-30).
+- **Verification**: `.\gradlew.bat assembleDebug testDebugUnitTest --no-daemon` passed (`BUILD SUCCESSFUL in 14m 21s`, 43 actionable tasks: 42 executed, 1 from cache). Instrumented tests were not run (no device/emulator run requested or attached in Phase 00).
+- **Deliverables**:
+  - Clean Gradle Kotlin DSL project with `gradle/libs.versions.toml` and Gradle `8.12` wrapper
+  - `com.nexus.personal` namespace, `minSdk 26`, `compileSdk 36`, `targetSdk 36`, `buildToolsVersion "36.0.0"`
+  - Material 3 adaptive light/dark theme (`NexusTheme`) + minimal `MainActivity` shell
+  - `android:allowBackup="false"`
+  - `AGENTS.md`, `README.md`, `.gitignore`, and all 6 `/docs/*.md` files
+  - No features, no secrets, no analytics/ads/backend
+
+## Phase 01 Status Note
+- **Status**: Completed (2026-12-30).
+- **Verification**: `.\gradlew.bat assembleDebug testDebugUnitTest --no-daemon` passed under Gradle `9.7.1` (`BUILD SUCCESSFUL in 4m 20s`, 43 actionable tasks: 22 executed, 1 from cache, 20 up-to-date). `FoundationSanityTest`: `tests="1" skipped="0" failures="0" errors="0"`. Compose `@Preview`s compiled as part of debug sources. Visual screenshot rendering / device run was not performed (no emulator/device attached).
+- **Deliverables**:
+  - Design tokens (`Color.kt`, `Tokens.kt`, `Type.kt`, `Theme.kt`) with dark editorial default and first-class light/system parity
+  - Reusable Compose component library (`ui/components/`) and minimal custom vector icon set (`NexusIcons.kt`)
+  - Five-destination navigation shell (`Home`, `Goals`, `Today`, `Finance`, `Assistant`) + `Settings` route with `BackHandler`
+  - Empty and clearly labeled illustrative preview states (`IllustrativePreviewData.kt`) plus multi-size / large-text `@Preview`s (`NexusScreenPreviews.kt`)
+  - No database, no fake repositories, no network calls, no AI logic, no DataStore yet

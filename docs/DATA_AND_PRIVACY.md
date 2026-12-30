@@ -1,0 +1,35 @@
+# Data and Privacy — Nexus
+
+## Local-First Principle
+All user records—annual goals, monthly objectives, optional quarterly plans, tasks, habits, PKR finance accounts/transactions/debts, and reviews—live **on the device** in Room/SQLite. There is no cloud database in v1.
+
+## Database Encryption Status (Honesty Rule)
+- **Current status (Phase 00)**: No database exists yet.
+- When Room is introduced, the database file is **not** encrypted by default with standard SQLite.
+- **Do not claim the database file is encrypted** unless an encrypted Room-compatible engine (e.g., SQLCipher via `SupportFactory`) has been integrated, key-wrapped via Android Keystore, and verified by tests.
+
+## Finance Correctness Rules
+- **Currency**: Pakistani Rupee (PKR).
+- **Storage unit**: Integer **paisa** (`Long`), where `100L` paisa = `1` PKR. `Float` and `Double` are prohibited for monetary storage or calculations.
+- **Formatting**: Formatting to `PKR` strings happens strictly at the UI presentation layer.
+- **Transfers**: Moving funds between the user's own accounts creates paired transfer records (or a linked transfer entity) and **must not** be counted as income or expense in cash-flow totals.
+- **Debt principal**: Borrowing money, lending money, and repaying principal are tracked separately from normal income and expense. (Interest/fees, if ever tracked, must be modeled explicitly as expense/income rather than mixed into principal.)
+- **Deterministic math**: All balances, budgets, savings totals, and net worth summaries are computed strictly in deterministic Kotlin code and covered by unit tests. LLMs never calculate money.
+
+## AI Privacy Rules
+- **User-initiated only**: No background or automatic calls to cloud AI services.
+- **Minimal request-specific context**: Send only the data strictly needed for the user's current prompt (e.g., selected monthly objectives and manually entered weekly availability).
+- **Finance sharing OFF by default**: Finance records and balances are never included in AI context unless the user explicitly enables it per setting/request.
+- **Preview before sending (planned)**: When the Assistant feature is built, provide visibility into what context will be sent and require user approval before applying any returned proposals.
+- **Secrets**: User-supplied API keys must never be hard-coded, committed, or written to logs/crash outputs.
+
+## Backup & Restore Principles
+- `android:allowBackup="false"` is configured in `AndroidManifest.xml` to disable unencrypted Android Auto Backup / device-to-device cleartext copy.
+- Backups will be **user-initiated, encrypted, and portable** (exported via Storage Access Framework to a location the user chooses).
+- Format goals: authenticated encryption (e.g., AES-GCM with passphrase-derived key via a strong KDF such as Argon2id or PBKDF2-HMAC-SHA256 with high iteration count), schema version header, integrity check before restore, and atomic restore with rollback on failure.
+- Exported backup files (`*.nexusbackup`, `*.db`, `backups/`, `exports/`) are gitignored.
+
+## Telemetry & Third-Party SDKs
+- Zero analytics SDKs.
+- Zero advertising SDKs.
+- Zero third-party auth/cloud-database SDKs.
