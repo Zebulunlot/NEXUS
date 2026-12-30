@@ -20,7 +20,11 @@ import com.nexus.personal.data.repository.TaskRepository
 class PlanningContainer(context: Context) {
     val database: NexusDatabase by lazy { NexusDatabase.create(context) }
     val goalRepository: GoalRepository by lazy {
-        RoomGoalRepository(database.goalDao(), database.milestoneDao())
+        RoomGoalRepository(
+            goalDao = database.goalDao(),
+            milestoneDao = database.milestoneDao(),
+            progressLogDao = database.goalProgressLogDao()
+        )
     }
     val objectiveRepository: MonthlyObjectiveRepository by lazy {
         RoomMonthlyObjectiveRepository(database.monthlyObjectiveDao())

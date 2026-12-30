@@ -3,9 +3,13 @@ package com.nexus.personal.data
 import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
 import androidx.room.Room
+import androidx.room.testing.MigrationTestHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.nexus.personal.data.local.NexusDatabase
+import com.nexus.personal.data.local.NexusMigrations
 import com.nexus.personal.data.local.entity.toEntity
 import com.nexus.personal.data.repository.RoomAvailabilityRepository
 import com.nexus.personal.data.repository.RoomGoalRepository
@@ -30,6 +34,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Instant
@@ -37,6 +42,14 @@ import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
 class NexusDatabaseTest {
+
+    @get:Rule
+    val migrationHelper = MigrationTestHelper(
+        InstrumentationRegistry.getInstrumentation(),
+        NexusDatabase::class.java,
+        emptyList(),
+        FrameworkSQLiteOpenHelperFactory()
+    )
 
     private lateinit var db: NexusDatabase
     private val now = Instant.parse("2026-12-30T12:00:00Z")
@@ -56,7 +69,7 @@ class NexusDatabaseTest {
 
     @Test
     fun goal_crudAndArchive_preservesRecordInHistory() = runTest {
-        val repo = RoomGoalRepository(db.goalDao(), db.milestoneDao())
+        val repo = RoomGoalRepository(db.goalDao(), db.milestoneDao(), db.goalProgressLogDao())
         val goal = Goal(
             id = "goal-1",
             title = "Build reading habit",
@@ -228,5 +241,38 @@ class NexusDatabaseTest {
         assertNotNull(copied)
         assertEquals(targetWeekStart, copied?.weekStartDate)
         assertEquals(prevWeek.totalMinutes, copied?.totalMinutes)
+    }
+
+    @Test
+    fun migrate1To2_preservesExistingGoalsAndAddsProgressLogsTable() {
+        val testDbName = "migration-test-nexus"
+        migrationHelper.createDatabase(testDbName, 1).apply {
+            execSQL(
+                """
+                INSERT INTO goals (
+                    id, title, description, category, start_date, end_date,
+                    status, measurement_type, unit, baseline, target, current_value,
+                    progress_method, created_at, updated_at, archived_at
+                ) VALUES (
+                    'g-mig-1', 'Existing goal', 'Preserved', 'Learning', '2026-01-01', '2026-12-31',
+                    'ACTIVE', 'NUMERIC', 'books', 0.0, 12.0, NULL,
+                    'MANUAL_VALUE', 1735560000000, 1735560000000, NULL
+                )
+                """.trimIndent()
+            )
+            close()
+        }
+
+        val migrated = migrationHelper.runMigrationsAndValidate(
+            testDbName,
+            2,
+            true,
+            NexusMigrations.MIGRATION_1_2
+        )
+        migrated.query("SELECT title FROM goals WHERE id = 'g-mig-1'").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("Existing goal", cursor.getString(0))
+        }
+        migrated.close()
     }
 }

@@ -73,6 +73,30 @@ data class MilestoneEntity(
 )
 
 @Entity(
+    tableName = "goal_progress_logs",
+    foreignKeys = [
+        ForeignKey(
+            entity = GoalEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["goal_id"],
+            onDelete = ForeignKey.RESTRICT // Preserve manual progress history
+        )
+    ],
+    indices = [
+        Index(value = ["goal_id"]),
+        Index(value = ["recorded_date"])
+    ]
+)
+data class GoalProgressLogEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "goal_id") val goalId: String,
+    @ColumnInfo(name = "recorded_date") val recordedDate: LocalDate,
+    val value: Double,
+    val note: String,
+    @ColumnInfo(name = "created_at") val createdAt: Instant
+)
+
+@Entity(
     tableName = "monthly_objectives",
     foreignKeys = [
         ForeignKey(
