@@ -66,18 +66,45 @@ Packages will be added incrementally as each phase begins:
 - **Trade-off**: Any key stored and used directly on a client device can potentially be extracted at runtime on a rooted/compromised device or via memory inspection/proxying. Because Nexus is a private, single-user app on the owner's device, this is a pragmatic v1 trade-off.
 - **Future option**: Route requests through a private user-owned HTTPS proxy so no long-lived provider key resides on the phone.
 
-## Toolchain & Versions (Phase 00)
+## Local Persistence Foundation (Phase 02 — Implemented)
+- **Database**: `NexusDatabase` (`nexus.db`, Room `2.6.1`, KSP `2.1.0-1.0.29`, schema version **`1`**, `exportSchema = true`).
+- **Exported Schema**: `app/schemas/com.nexus.personal.data.local.NexusDatabase/1.json` (tracked in git; exposed to `androidTest` assets for future `MigrationTestHelper` tests).
+- **Migrations**: `NexusMigrations.ALL` (empty at v1). **No** `fallbackToDestructiveMigration()` is used. Every schema increment must add an explicit `Migration(old, new)` and test.
+- **Type Converters (`NexusConverters`)**:
+  - `LocalDate` ↔ ISO-8601 `String` (`yyyy-MM-dd`) — timezone-independent calendar dates.
+  - `Instant` ↔ UTC epoch millis `Long`.
+  - All planning enums ↔ explicit `.name` `String` (strict `valueOf` on read).
+- **Tables & Foreign Key Rules**:
+  - `goals` — annual/long-term goals, explicit measurement type/baseline/target/current value, progress method, archive timestamp.
+  - `goal_milestones` — optional milestones linked to `goals(id)` with `ON DELETE RESTRICT` (quarterly labels are optional).
+  - `monthly_objectives` — linked to `goals(id)` with `ON DELETE RESTRICT`, indexed on `(year, month)`.
+  - `tasks` — optional links to `monthly_objectives(id)` and `goals(id)` with `ON DELETE SET NULL` so task history survives.
+  - `habits` — optional link to `goals(id)` with `ON DELETE SET NULL`.
+  - `habit_logs` — linked to `habits(id)` with `ON DELETE RESTRICT` and **`UNIQUE(habit_id, log_date)`** to prevent duplicate daily logs.
+  - `weekly_availability` — **`UNIQUE(week_start_date)`** (validated as Monday), per-day available minutes, optional preferred time window, and template flag for "copy previous week / template" without calendar sync.
+- **Repositories & DI**: Pure Kotlin interfaces in `data/repository/PlanningRepositories.kt`, Room implementations in `RoomPlanningRepositories.kt` (all suspend writes off main thread on `Dispatchers.IO`, reactive `Flow` reads), manual container in `data/di/PlanningContainer.kt`.
+- **Deferred**: Review/plan draft persistence is deferred until Phase 06/07 when the actual review and AI-proposal workflows are built. UI screens remain on Phase 01 illustrative prototypes pending low-risk Phase 03/04 wiring.
+
+## Planned Finance Entities (Phase 05 — NOT Yet Implemented)
+No finance tables are created in Phase 02. Planned design for Phase 05:
+- `finance_accounts` — PKR accounts (cash, bank, mobile wallet, savings reserve), opening balance as `Long` paisa.
+- `finance_categories` — user-defined income/expense categories.
+- `finance_transactions` — deterministic ledger entries with amount stored strictly as integer **paisa** (`Long`), type enum (`INCOME`, `EXPENSE`, `TRANSFER`, `DEBT_BORROW`, `DEBT_LEND`, `DEBT_REPAY_OUT`, `DEBT_REPAY_IN`), linked `account_id`, optional paired `transfer_group_id` / `counterparty_account_id`, and optional `debt_id`.
+- `debts` — principal tracking (owed to / owed by) kept strictly separate from normal income/expense cash flow.
+
+## Toolchain & Versions (Phase 02)
 | Component | Version | Notes |
 | --- | --- | --- |
-| Gradle | `8.12` | Cached locally; stable |
-| AGP | `8.9.1` | Supports API 36; stable |
-| Kotlin | `2.1.0` | Stable; ships matching Compose compiler plugin |
+| Gradle | `9.7.1` | Current `gradle-wrapper.properties` |
+| AGP | `8.9.1` | Supports API 36 |
+| Kotlin | `2.1.0` | Stable; matching Compose compiler plugin |
+| KSP | `2.1.0-1.0.29` | Matches Kotlin `2.1.0` |
+| Room | `2.6.1` | Runtime, KTX, KSP compiler, testing; `exportSchema = true` |
+| Coroutines Test | `1.9.0` | JVM & instrumentation Flow/suspend testing |
 | Compose BOM | `2025.02.00` | Stable Compose 1.7.x + Material 3 1.3.x |
 | `core-ktx` | `1.15.0` | Stable |
 | `lifecycle-runtime-ktx` | `2.8.7` | Stable |
 | `activity-compose` | `1.10.1` | Stable |
 | `minSdk` | `26` | Android 8.0+ (`java.time` built-in, modern Keystore) |
-| `compileSdk` / `targetSdk` | `36` | Matches installed local SDK (`android-36`) |
+| `compileSdk` / `targetSdk` | `36` | Matches installed local SDK (`android-36`, Build-Tools `36.0.0`) |
 | JVM Target | `17` | Built using installed JDK 22 |
-
-> Dependencies such as Room, KSP, Navigation Compose, DataStore, WorkManager, serialization, and HTTP client are intentionally deferred until the phases that require them.

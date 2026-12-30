@@ -4,9 +4,10 @@
 All user records—annual goals, monthly objectives, optional quarterly plans, tasks, habits, PKR finance accounts/transactions/debts, and reviews—live **on the device** in Room/SQLite. There is no cloud database in v1.
 
 ## Database Encryption Status (Honesty Rule)
-- **Current status (Phase 00)**: No database exists yet.
-- When Room is introduced, the database file is **not** encrypted by default with standard SQLite.
+- **Current status (Phase 02)**: `NexusDatabase` (`nexus.db`, Room `2.6.1`, schema v1) is implemented for planning & execution data only. **The SQLite database file is NOT currently encrypted at the application layer (SQLCipher is not integrated yet).** Data relies on Android OS file-based encryption at rest and `android:allowBackup="false"` to prevent unencrypted OS cloud backup.
 - **Do not claim the database file is encrypted** unless an encrypted Room-compatible engine (e.g., SQLCipher via `SupportFactory`) has been integrated, key-wrapped via Android Keystore, and verified by tests.
+- **No destructive migrations**: `fallbackToDestructiveMigration()` is intentionally omitted; all schema changes require explicit versioned migrations.
+- **History protection**: Parent entities (`goals`, `monthly_objectives`, `habits`) use archive timestamps rather than destructive deletes, and foreign keys use `RESTRICT` or `SET_NULL` to prevent accidental cascade deletion of history.
 
 ## Finance Correctness Rules
 - **Currency**: Pakistani Rupee (PKR).
