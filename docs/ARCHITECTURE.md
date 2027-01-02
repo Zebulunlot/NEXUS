@@ -84,7 +84,7 @@ Packages will be added incrementally as each phase begins:
   - `habit_logs` — linked to `habits(id)` with `ON DELETE RESTRICT` and **`UNIQUE(habit_id, log_date)`** to prevent duplicate daily logs.
   - `weekly_availability` — **`UNIQUE(week_start_date)`** (validated as Monday), per-day available minutes, optional preferred time window, and template flag for "copy previous week / template" without calendar sync.
 - **Repositories & DI**: Pure Kotlin interfaces in `data/repository/PlanningRepositories.kt`, Room implementations in `RoomPlanningRepositories.kt` (all suspend writes off main thread on `Dispatchers.IO`, reactive `Flow` reads), manual container in `data/di/PlanningContainer.kt`.
-- **Deferred**: Review/plan draft persistence is deferred until Phase 06/07 when the actual review and AI-proposal workflows are built. UI screens remain on Phase 01 illustrative prototypes pending low-risk Phase 03/04 wiring.
+- **Deferred**: Review/plan draft persistence is deferred until Phase 06/07. `Goals`, `Today`, and `Finance` tabs are all wired to real Room repositories (`GoalsFeatureScreen`, `TodayFeatureScreen`, `FinanceFeatureScreen`). `Home` and `Assistant` remain on Phase 01 prototypes pending their phases.
 
 ## Personal Finance Module (Phase 04 — Implemented, Room v3)
 - **Money type (`core/money/Paisa.kt`)**: All amounts stored strictly as integer paisa (`Long`, `100L` paisa = `1` PKR). Overflow-safe arithmetic (`Math.addExact`/`subtractExact`), exact string parsing (max 2 decimals, no `Float`/`Double`), UI-boundary-only PKR formatting.

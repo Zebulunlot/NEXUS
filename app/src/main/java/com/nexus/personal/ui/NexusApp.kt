@@ -17,6 +17,8 @@ import com.nexus.personal.feature.finance.FinanceController
 import com.nexus.personal.feature.finance.FinanceFeatureScreen
 import com.nexus.personal.feature.goals.GoalsController
 import com.nexus.personal.feature.goals.GoalsFeatureScreen
+import com.nexus.personal.feature.today.TodayController
+import com.nexus.personal.feature.today.TodayFeatureScreen
 import com.nexus.personal.ui.components.NexusBottomBar
 import com.nexus.personal.ui.components.NexusConfirmationDialog
 import com.nexus.personal.ui.components.NexusIcons
@@ -46,6 +48,7 @@ private data class InfoDialogState(
 @Composable
 fun NexusApp(
     goalsController: GoalsController? = null,
+    todayController: TodayController? = null,
     financeController: FinanceController? = null,
     initialTab: NexusTab = NexusTab.Home,
     initialThemeMode: ThemeMode = ThemeMode.Dark,
@@ -119,11 +122,18 @@ fun NexusApp(
                                     onRequestActionInfo = onRequestActionInfo
                                 )
                             }
-                            NexusTab.Today -> TodayScreen(
-                                showIllustrativeData = showIllustrativeData,
-                                onOpenSettings = { showSettings = true },
-                                onRequestActionInfo = onRequestActionInfo
-                            )
+                            NexusTab.Today -> if (todayController != null) {
+                                TodayFeatureScreen(
+                                    controller = todayController,
+                                    onOpenSettings = { showSettings = true }
+                                )
+                            } else {
+                                TodayScreen(
+                                    showIllustrativeData = showIllustrativeData,
+                                    onOpenSettings = { showSettings = true },
+                                    onRequestActionInfo = onRequestActionInfo
+                                )
+                            }
                             NexusTab.Finance -> if (financeController != null) {
                                 FinanceFeatureScreen(
                                     controller = financeController,
