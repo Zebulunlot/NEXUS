@@ -13,6 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.nexus.personal.feature.assistant.AssistantController
+import com.nexus.personal.feature.assistant.AssistantFeatureScreen
 import com.nexus.personal.feature.finance.FinanceController
 import com.nexus.personal.feature.finance.FinanceFeatureScreen
 import com.nexus.personal.feature.goals.GoalsController
@@ -50,6 +52,7 @@ fun NexusApp(
     goalsController: GoalsController? = null,
     todayController: TodayController? = null,
     financeController: FinanceController? = null,
+    assistantController: AssistantController? = null,
     initialTab: NexusTab = NexusTab.Home,
     initialThemeMode: ThemeMode = ThemeMode.Dark,
     initialShowIllustrativeData: Boolean = true,
@@ -92,7 +95,8 @@ fun NexusApp(
                 onDynamicColorChange = { dynamicColor = it },
                 showIllustrativeData = showIllustrativeData,
                 onShowIllustrativeDataChange = { showIllustrativeData = it },
-                onBack = { showSettings = false }
+                onBack = { showSettings = false },
+                assistantController = assistantController
             )
         } else {
             Column(modifier = Modifier.fillMaxSize()) {
@@ -146,11 +150,18 @@ fun NexusApp(
                                     onRequestActionInfo = onRequestActionInfo
                                 )
                             }
-                            NexusTab.Assistant -> AssistantScreen(
-                                showIllustrativeData = showIllustrativeData,
-                                onOpenSettings = { showSettings = true },
-                                onRequestActionInfo = onRequestActionInfo
-                            )
+                            NexusTab.Assistant -> if (assistantController != null) {
+                                AssistantFeatureScreen(
+                                    controller = assistantController,
+                                    onOpenSettings = { showSettings = true }
+                                )
+                            } else {
+                                AssistantScreen(
+                                    showIllustrativeData = showIllustrativeData,
+                                    onOpenSettings = { showSettings = true },
+                                    onRequestActionInfo = onRequestActionInfo
+                                )
+                            }
                         }
                     }
                 }

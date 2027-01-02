@@ -17,12 +17,13 @@ All user records—annual goals, monthly objectives, optional quarterly plans, t
 - **Debt principal**: Borrowing money, lending money, and repaying principal are tracked separately from normal income and expense. (Interest/fees, if ever tracked, must be modeled explicitly as expense/income rather than mixed into principal.)
 - **Deterministic math**: All balances, budgets, savings totals, and net worth summaries are computed strictly in deterministic Kotlin code and covered by unit tests. LLMs never calculate money.
 
-## AI Privacy Rules
+## AI Privacy Rules (Phase 06 — Implemented)
 - **User-initiated only**: No background or automatic calls to cloud AI services.
-- **Minimal request-specific context**: Send only the data strictly needed for the user's current prompt (e.g., selected monthly objectives and manually entered weekly availability).
-- **Finance sharing OFF by default**: Finance records and balances are never included in AI context unless the user explicitly enables it per setting/request.
-- **Preview before sending (planned)**: When the Assistant feature is built, provide visibility into what context will be sent and require user approval before applying any returned proposals.
-- **Secrets**: User-supplied API keys must never be hard-coded, committed, or written to logs/crash outputs.
+- **Minimal request-specific context**: Send only the data strictly needed for the current action (`AiContextBuilder`), wrapped inside `<data_context>` delimiters so notes cannot override system instructions.
+- **Finance sharing OFF by default**: Planning calls **never** include finance data. `REVIEW_SPENDING` requires **both** the Settings opt-in toggle (`allowFinanceContext`) **and** point-of-use confirmation, and sends read-only PKR aggregates only.
+- **Approval gate**: AI plan proposals are staged separately and never saved to Room `tasks` until the user explicitly accepts them.
+- **Secrets**: User-supplied API keys are encrypted with an Android Keystore AES-256-GCM key (`AndroidKeystoreSecretStore`), never committed, logged, or placed in `BuildConfig`. Direct mobile API calls do not offer backend-proxy secret isolation.
+- **Conversation clearing**: Users can clear local conversation history and pending drafts at any time from Assistant or Settings.
 
 ## Backup & Restore Principles
 - `android:allowBackup="false"` is configured in `AndroidManifest.xml` to disable unencrypted Android Auto Backup / device-to-device cleartext copy.

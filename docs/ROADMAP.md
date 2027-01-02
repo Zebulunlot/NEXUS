@@ -10,8 +10,8 @@ Phased incremental plan. Each phase must be buildable and verified before starti
 | 03 | Goals & Monthly Objectives | **Completed** | 02 | Full Room-backed annual goals & monthly objectives, optional milestones, manual progress logs (`MIGRATION_1_2`, schema v2), lifecycle (`ACTIVE`/`PAUSED`/`COMPLETED`/`ABANDONED`/`ARCHIVED`) with confirmation & undo, validators, and controller tests. |
 | 04 | Personal Finance (PKR) | **Completed** | 02 | Integer paisa (`Long`) engine, Room v3 (`MIGRATION_2_3`), transactional repositories, accounts/transactions/transfers/refunds/budgets/savings/debts/net-worth reports, and comprehensive unit & migration tests. |
 | 05 | Today: Tasks, Habits & Availability | **Completed** | 02, 03 | Room-backed Today execution, task filters/complete/skip/reschedule/undo, date-based habits with non-punitive 7-day consistency view, manual weekly availability with template/copy-previous and capacity warnings (reused Room v3, no migration needed). |
-| 06 | Reviews (Weekly / Monthly / Annual) | Planned | 03, 04, 05 | Structured review templates grounded in deterministic local summaries. |
-| 07 | AI Assistant (User-Initiated) | Planned | 03, 04, 06 | Provider-agnostic HTTPS adapter, user-supplied key setup, explicit context builder (finance OFF by default), proposal preview/approve/discard workflow. |
+| 06 | Cloud AI Assistant | **Completed** | 03, 04, 05 | Provider abstraction + HTTPS adapter, Android Keystore API key encryption, minimal context builder (finance OFF by default + point-of-use confirm), schema v1 plan proposal validator & approval UI, 7 dedicated actions + chat, error/cancel/retry states, fake-provider tests. |
+| 07 | Reviews (Weekly / Monthly / Annual) | Planned | 03, 04, 05 | Structured review templates grounded in deterministic local summaries. |
 | 08 | Encrypted Backup & Restore | Planned | 02–06 | User-controlled SAF export/import with authenticated encryption, integrity validation, and safe restore/rollback tests. |
 | 09 | Polish & Personal Release Hardening | Planned | 01–08 | Accessibility pass, dark/light polish, R8/ProGuard verification, signed personal APK workflow, full regression checklist. |
 
@@ -59,3 +59,8 @@ Phased incremental plan. Each phase must be buildable and verified before starti
 - **Schema**: Reused `NexusDatabase` version **`3`** (no schema migration required; added one read-only range query on `habit_logs`).
 - **Verification**: `.\gradlew.bat assembleDebug assembleDebugAndroidTest testDebugUnitTest --no-daemon` passed (`BUILD SUCCESSFUL in 5m 19s`, 74 actionable tasks: 17 executed, 57 up-to-date). JVM unit tests passed (`29/29`, including `ExecutionCalculatorTest`). `connectedDebugAndroidTest` compiled cleanly but was **not** executed (no device/emulator attached).
 - **Scope kept clean**: No cloud AI calls, no Google Calendar integration.
+
+## Phase 06 Status Note
+- **Status**: Completed (2027-01-02).
+- **Verification**: `.\gradlew.bat assembleDebug assembleDebugAndroidTest testDebugUnitTest --no-daemon` passed (`BUILD SUCCESSFUL in 4m 13s`, 74 actionable tasks: 19 executed, 55 up-to-date). JVM unit tests passed (`33/33`, including `AiLayerAndAssistantTest`). Live cloud AI calls were **not** executed (no API key supplied, tests use deterministic mocks).
+- **Docs**: Created `docs/AI_ARCHITECTURE.md` and updated `docs/DATA_AND_PRIVACY.md` and `docs/ROADMAP.md`.
