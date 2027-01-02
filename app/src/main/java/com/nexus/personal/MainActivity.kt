@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import com.nexus.personal.data.di.PlanningContainer
+import com.nexus.personal.feature.finance.FinanceController
 import com.nexus.personal.feature.goals.GoalsController
 import com.nexus.personal.ui.NexusApp
 
@@ -19,8 +20,15 @@ class MainActivity : ComponentActivity() {
             objectiveRepository = container.objectiveRepository,
             scope = lifecycleScope
         )
+        val financeController = FinanceController(
+            repository = container.financeRepository,
+            scope = lifecycleScope
+        )
         setContent {
-            NexusApp(goalsController = goalsController)
+            NexusApp(
+                goalsController = goalsController,
+                financeController = financeController
+            )
         }
     }
 }

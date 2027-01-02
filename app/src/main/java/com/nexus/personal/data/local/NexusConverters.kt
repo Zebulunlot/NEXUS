@@ -1,6 +1,11 @@
 package com.nexus.personal.data.local
 
 import androidx.room.TypeConverter
+import com.nexus.personal.domain.finance.AccountType
+import com.nexus.personal.domain.finance.CategoryType
+import com.nexus.personal.domain.finance.DebtDirection
+import com.nexus.personal.domain.finance.DebtStatus
+import com.nexus.personal.domain.finance.TransactionType
 import com.nexus.personal.domain.planning.GoalMeasurementType
 import com.nexus.personal.domain.planning.GoalProgressMethod
 import com.nexus.personal.domain.planning.GoalStatus
@@ -105,4 +110,34 @@ class NexusConverters {
 
     @TypeConverter
     fun toHabitLogState(value: String?): HabitLogState? = value?.let(HabitLogState::valueOf)
+
+    @TypeConverter
+    fun fromAccountType(value: AccountType?): String? = value?.name
+
+    @TypeConverter
+    fun toAccountType(value: String?): AccountType? = value?.let(AccountType::valueOf)
+
+    @TypeConverter
+    fun fromCategoryType(value: CategoryType?): String? = value?.name
+
+    @TypeConverter
+    fun toCategoryType(value: String?): CategoryType? = value?.let(CategoryType::valueOf)
+
+    @TypeConverter
+    fun fromTransactionType(value: TransactionType?): String? = value?.name
+
+    @TypeConverter
+    fun toTransactionType(value: String?): TransactionType? = value?.let(TransactionType::valueOf)
+
+    @TypeConverter
+    fun fromDebtDirection(value: DebtDirection?): String? = value?.name
+
+    @TypeConverter
+    fun toDebtDirection(value: String?): DebtDirection? = value?.let(DebtDirection::valueOf)
+
+    @TypeConverter
+    fun fromDebtStatus(value: DebtStatus?): String? = value?.name
+
+    @TypeConverter
+    fun toDebtStatus(value: String?): DebtStatus? = value?.let(DebtStatus::valueOf)
 }
