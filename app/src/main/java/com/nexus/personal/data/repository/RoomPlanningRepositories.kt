@@ -180,6 +180,14 @@ class RoomHabitRepository(
             list.map { it.toDomain() }
         }
 
+    override fun observeAllLogsForRange(
+        startDate: LocalDate,
+        endDate: LocalDate
+    ): Flow<List<HabitLog>> =
+        habitDao.observeAllLogsForRange(startDate, endDate).map { list ->
+            list.map { it.toDomain() }
+        }
+
     override suspend fun saveHabit(habit: Habit) = withContext(ioDispatcher) {
         habitDao.upsertHabit(habit.toEntity())
     }

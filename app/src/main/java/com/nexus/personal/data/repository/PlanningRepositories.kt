@@ -56,6 +56,7 @@ interface HabitRepository {
     fun observeActiveHabits(): Flow<List<Habit>>
     fun observeLogsForDate(date: LocalDate): Flow<List<HabitLog>>
     fun observeLogsForRange(habitId: String, startDate: LocalDate, endDate: LocalDate): Flow<List<HabitLog>>
+    fun observeAllLogsForRange(startDate: LocalDate, endDate: LocalDate): Flow<List<HabitLog>>
     suspend fun saveHabit(habit: Habit)
     suspend fun archiveHabit(id: String, now: Instant)
 

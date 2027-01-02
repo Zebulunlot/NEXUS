@@ -16,7 +16,7 @@ Availability is entered manually (no calendar sync requirement in v1).
 Five primary destinations:
 1. **Home** — Calm overview of current priorities, habits, and selected snapshot metrics.
 2. **Goals** — Annual goals, monthly objectives, optional quarterly milestones, manual progress logs, and lifecycle states (`ACTIVE`, `PAUSED`, `COMPLETED`, `ABANDONED`, `ARCHIVED`). **Implemented in Phase 03** backed by local Room persistence.
-3. **Today** — Approved daily tasks, habits, and quick completion.
+3. **Today** — Approved daily tasks (Today/Upcoming/Overdue/Completed/Unscheduled), skip/reschedule/undo, date-based habits with gentle 7-day consistency tracking, and manual weekly availability with capacity warnings. **Implemented in Phase 05** backed by Room.
 4. **Finance** — PKR accounts, income/expense ledger, transfers, debt principal tracking, and deterministic summaries.
 5. **Assistant** — User-initiated AI planning/review assistant with explicit context preview and proposal approval.
 
