@@ -13,6 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.nexus.personal.feature.finance.FinanceController
+import com.nexus.personal.feature.finance.FinanceFeatureScreen
 import com.nexus.personal.feature.goals.GoalsController
 import com.nexus.personal.feature.goals.GoalsFeatureScreen
 import com.nexus.personal.ui.components.NexusBottomBar
@@ -44,6 +46,7 @@ private data class InfoDialogState(
 @Composable
 fun NexusApp(
     goalsController: GoalsController? = null,
+    financeController: FinanceController? = null,
     initialTab: NexusTab = NexusTab.Home,
     initialThemeMode: ThemeMode = ThemeMode.Dark,
     initialShowIllustrativeData: Boolean = true,
@@ -121,11 +124,18 @@ fun NexusApp(
                                 onOpenSettings = { showSettings = true },
                                 onRequestActionInfo = onRequestActionInfo
                             )
-                            NexusTab.Finance -> FinanceScreen(
-                                showIllustrativeData = showIllustrativeData,
-                                onOpenSettings = { showSettings = true },
-                                onRequestActionInfo = onRequestActionInfo
-                            )
+                            NexusTab.Finance -> if (financeController != null) {
+                                FinanceFeatureScreen(
+                                    controller = financeController,
+                                    onOpenSettings = { showSettings = true }
+                                )
+                            } else {
+                                FinanceScreen(
+                                    showIllustrativeData = showIllustrativeData,
+                                    onOpenSettings = { showSettings = true },
+                                    onRequestActionInfo = onRequestActionInfo
+                                )
+                            }
                             NexusTab.Assistant -> AssistantScreen(
                                 showIllustrativeData = showIllustrativeData,
                                 onOpenSettings = { showSettings = true },

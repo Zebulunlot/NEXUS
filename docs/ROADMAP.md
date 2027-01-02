@@ -8,8 +8,8 @@ Phased incremental plan. Each phase must be buildable and verified before starti
 | 01 | Design System & Navigable UI Shell | **Completed** | 00 | Dark/Light editorial design tokens, reusable Compose components, minimal custom vector icon set, 5-destination shell (`Home`, `Goals`, `Today`, `Finance`, `Assistant`) + `Settings`, illustrative & empty-state previews. No DB/AI/DataStore yet. |
 | 02 | Core Domain & Local Persistence (Room) | **Completed** | 01 | Room `2.6.1` + KSP, schema v1 export, explicit converters, planning entities/DAOs/repositories, `RESTRICT`/`SET_NULL` FK rules, `UNIQUE(habit_id, log_date)`, JVM unit tests, compiled `androidTest` DAO tests. (DataStore prefs deferred to UI wiring / Phase 03; SQLCipher decision still open.) |
 | 03 | Goals & Monthly Objectives | **Completed** | 02 | Full Room-backed annual goals & monthly objectives, optional milestones, manual progress logs (`MIGRATION_1_2`, schema v2), lifecycle (`ACTIVE`/`PAUSED`/`COMPLETED`/`ABANDONED`/`ARCHIVED`) with confirmation & undo, validators, and controller tests. |
-| 04 | Today: Tasks & Habits | Planned | 02, 03 | Daily tasks, habit tracking, check-ins, completion history. |
-| 05 | Personal Finance (PKR) | Planned | 02 | Accounts, income/expense entries, internal transfers (excluded from income/expense), debt principal movements (separate from income/expense), deterministic summaries & tests. |
+| 04 | Personal Finance (PKR) | **Completed** | 02 | Integer paisa (`Long`) engine, Room v3 (`MIGRATION_2_3`), transactional repositories, accounts/transactions/transfers/refunds/budgets/savings/debts/net-worth reports, and comprehensive unit & migration tests. |
+| 05 | Today: Tasks & Habits | Planned | 02, 03 | Daily tasks, habit tracking, check-ins, completion history (shifted after Finance completion in Phase 04). |
 | 06 | Reviews (Weekly / Monthly / Annual) | Planned | 03, 04, 05 | Structured review templates grounded in deterministic local summaries. |
 | 07 | AI Assistant (User-Initiated) | Planned | 03, 04, 06 | Provider-agnostic HTTPS adapter, user-supplied key setup, explicit context builder (finance OFF by default), proposal preview/approve/discard workflow. |
 | 08 | Encrypted Backup & Restore | Planned | 02–06 | User-controlled SAF export/import with authenticated encryption, integrity validation, and safe restore/rollback tests. |
@@ -47,3 +47,9 @@ Phased incremental plan. Each phase must be buildable and verified before starti
 - **Schema**: `NexusDatabase` bumped to version **`2`** with explicit `MIGRATION_1_2` (`goal_progress_logs`), exported to `app/schemas/com.nexus.personal.data.local.NexusDatabase/2.json`.
 - **Verification**: `.\gradlew.bat assembleDebug assembleDebugAndroidTest testDebugUnitTest --no-daemon` passed (`BUILD SUCCESSFUL in 3m 36s`, 74 actionable tasks: 20 executed, 54 up-to-date). JVM unit tests passed (including `GoalsControllerAndValidatorTest`). On-device interactive walkthrough and `connectedDebugAndroidTest` (including `migrate1To2`) were **not** executed because no Android device or emulator is attached.
 - **Scope kept clean**: No AI-generated plans, no finance implementation.
+
+## Phase 04 Status Note
+- **Status**: Completed (2027-01-02).
+- **Schema**: `NexusDatabase` bumped to version **`3`** with explicit `MIGRATION_2_3` adding all 6 finance tables, exported to `app/schemas/com.nexus.personal.data.local.NexusDatabase/3.json`.
+- **Verification**: `.\gradlew.bat assembleDebug assembleDebugAndroidTest testDebugUnitTest --no-daemon` passed (`BUILD SUCCESSFUL in 6m 13s`, 74 actionable tasks: 20 executed, 54 up-to-date). JVM unit tests passed (`24/24`, including `PaisaTest` and `FinanceCalculatorTest`). `connectedDebugAndroidTest` (including `migrate2To3`) was compiled but **not** executed (no device/emulator attached).
+- **Scope kept clean**: No AI integration, no bank APIs, no automatic imports.

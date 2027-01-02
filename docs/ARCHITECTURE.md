@@ -67,9 +67,9 @@ Packages will be added incrementally as each phase begins:
 - **Future option**: Route requests through a private user-owned HTTPS proxy so no long-lived provider key resides on the phone.
 
 ## Local Persistence Foundation (Phase 02 — Implemented)
-- **Database**: `NexusDatabase` (`nexus.db`, Room `2.6.1`, KSP `2.1.0-1.0.29`, schema version **`2`**, `exportSchema = true`).
-- **Exported Schemas**: `app/schemas/com.nexus.personal.data.local.NexusDatabase/{1,2}.json` (tracked in git; exposed to `androidTest` assets for `MigrationTestHelper` tests).
-- **Migrations**: `NexusMigrations.ALL` includes explicit `MIGRATION_1_2` (adds `goal_progress_logs` table with `ON DELETE RESTRICT` FK to `goals(id)` and indices). **No** `fallbackToDestructiveMigration()` is used.
+- **Database**: `NexusDatabase` (`nexus.db`, Room `2.6.1`, KSP `2.1.0-1.0.29`, schema version **`3`**, `exportSchema = true`).
+- **Exported Schemas**: `app/schemas/com.nexus.personal.data.local.NexusDatabase/{1,2,3}.json` (tracked in git; exposed to `androidTest` assets for `MigrationTestHelper` tests).
+- **Migrations**: `NexusMigrations.ALL` includes explicit `MIGRATION_1_2` (`goal_progress_logs`) and `MIGRATION_2_3` (personal finance tables). **No** `fallbackToDestructiveMigration()` is used.
 - **Type Converters (`NexusConverters`)**:
   - `LocalDate` ↔ ISO-8601 `String` (`yyyy-MM-dd`) — timezone-independent calendar dates.
   - `Instant` ↔ UTC epoch millis `Long`.
@@ -86,12 +86,18 @@ Packages will be added incrementally as each phase begins:
 - **Repositories & DI**: Pure Kotlin interfaces in `data/repository/PlanningRepositories.kt`, Room implementations in `RoomPlanningRepositories.kt` (all suspend writes off main thread on `Dispatchers.IO`, reactive `Flow` reads), manual container in `data/di/PlanningContainer.kt`.
 - **Deferred**: Review/plan draft persistence is deferred until Phase 06/07 when the actual review and AI-proposal workflows are built. UI screens remain on Phase 01 illustrative prototypes pending low-risk Phase 03/04 wiring.
 
-## Planned Finance Entities (Phase 05 — NOT Yet Implemented)
-No finance tables are created in Phase 02. Planned design for Phase 05:
-- `finance_accounts` — PKR accounts (cash, bank, mobile wallet, savings reserve), opening balance as `Long` paisa.
-- `finance_categories` — user-defined income/expense categories.
-- `finance_transactions` — deterministic ledger entries with amount stored strictly as integer **paisa** (`Long`), type enum (`INCOME`, `EXPENSE`, `TRANSFER`, `DEBT_BORROW`, `DEBT_LEND`, `DEBT_REPAY_OUT`, `DEBT_REPAY_IN`), linked `account_id`, optional paired `transfer_group_id` / `counterparty_account_id`, and optional `debt_id`.
-- `debts` — principal tracking (owed to / owed by) kept strictly separate from normal income/expense cash flow.
+## Personal Finance Module (Phase 04 — Implemented, Room v3)
+- **Money type (`core/money/Paisa.kt`)**: All amounts stored strictly as integer paisa (`Long`, `100L` paisa = `1` PKR). Overflow-safe arithmetic (`Math.addExact`/`subtractExact`), exact string parsing (max 2 decimals, no `Float`/`Double`), UI-boundary-only PKR formatting.
+- **Tables (`data/local/entity/FinanceEntities.kt`)**:
+  - `finance_accounts` — cash/bank/wallet/savings/other, opening balance in `Long` paisa, archive flag.
+  - `finance_categories` — income/expense categories, archive flag.
+  - `debts` — `I_OWE` liabilities and `OWED_TO_ME` receivables, principal in `Long` paisa, status lifecycle.
+  - `finance_transactions` — `INCOME`, `EXPENSE`, `TRANSFER` (canonical row with `destination_account_id` + `transfer_group_id`), `REFUND` (linked to `refund_of_transaction_id`), and `DEBT_BORROW`/`DEBT_LEND`/`DEBT_REPAY_OUT`/`DEBT_REPAY_IN`. All FKs use `ON DELETE RESTRICT`.
+  - `category_budgets` — `UNIQUE(category_id, year, month)`, limit in `Long` paisa.
+  - `savings_goals` — optional `linked_account_id` (`ON DELETE SET NULL`) so progress derives from actual account balance; manual tracking explicitly labeled as non-cash goal tracking.
+- **Transactional Integrity**: `RoomFinanceRepository` executes transfers, refunds (with over-refund guard), budget upserts, and debt movements (with principal/status updates) inside Room `database.withTransaction { ... }`.
+- **Deterministic Engine (`domain/finance/FinanceCalculator.kt`)**: Account balance reconciliation, transfer-neutral cash flow, category spend & budgets net of refunds, debt positions, linked/manual savings progress, and labeled estimated net worth (`accounts + receivables - liabilities`).
+- **Privacy**: Finance data is completely local and never sent to AI. Zero bank APIs or auto-imports.
 
 ## Toolchain & Versions (Phase 02)
 | Component | Version | Notes |

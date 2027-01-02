@@ -275,4 +275,37 @@ class NexusDatabaseTest {
         }
         migrated.close()
     }
+
+    @Test
+    fun migrate2To3_preservesPlanningDataAndAddsFinanceTables() {
+        val testDbName = "migration-test-nexus-v3"
+        migrationHelper.createDatabase(testDbName, 2).apply {
+            execSQL(
+                """
+                INSERT INTO goals (
+                    id, title, description, category, start_date, end_date,
+                    status, measurement_type, unit, baseline, target, current_value,
+                    progress_method, created_at, updated_at, archived_at
+                ) VALUES (
+                    'g-v2-1', 'Preserved v2 goal', '', 'Finance', '2026-01-01', '2026-12-31',
+                    'ACTIVE', 'NUMERIC', 'books', 0.0, 12.0, 3.0,
+                    'MANUAL_VALUE', 1735560000000, 1735560000000, NULL
+                )
+                """.trimIndent()
+            )
+            close()
+        }
+
+        val migrated = migrationHelper.runMigrationsAndValidate(
+            testDbName,
+            3,
+            true,
+            NexusMigrations.MIGRATION_2_3
+        )
+        migrated.query("SELECT title FROM goals WHERE id = 'g-v2-1'").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("Preserved v2 goal", cursor.getString(0))
+        }
+        migrated.close()
+    }
 }

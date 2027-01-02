@@ -3,10 +3,12 @@ package com.nexus.personal.data.di
 import android.content.Context
 import com.nexus.personal.data.local.NexusDatabase
 import com.nexus.personal.data.repository.AvailabilityRepository
+import com.nexus.personal.data.repository.FinanceRepository
 import com.nexus.personal.data.repository.GoalRepository
 import com.nexus.personal.data.repository.HabitRepository
 import com.nexus.personal.data.repository.MonthlyObjectiveRepository
 import com.nexus.personal.data.repository.RoomAvailabilityRepository
+import com.nexus.personal.data.repository.RoomFinanceRepository
 import com.nexus.personal.data.repository.RoomGoalRepository
 import com.nexus.personal.data.repository.RoomHabitRepository
 import com.nexus.personal.data.repository.RoomMonthlyObjectiveRepository
@@ -37,5 +39,8 @@ class PlanningContainer(context: Context) {
     }
     val availabilityRepository: AvailabilityRepository by lazy {
         RoomAvailabilityRepository(database.weeklyAvailabilityDao())
+    }
+    val financeRepository: FinanceRepository by lazy {
+        RoomFinanceRepository(database)
     }
 }
